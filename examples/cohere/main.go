@@ -37,7 +37,7 @@ func main() {
 		panic(err)
 	}
 
-	_, err = conn.Exec(ctx, "CREATE TABLE documents (id bigserial PRIMARY KEY, content text, embedding bit(1536))")
+	_, err = conn.Exec(ctx, "CREATE TABLE documents (id bigserial PRIMARY KEY, content text, embedding bit(2048))")
 	if err != nil {
 		panic(err)
 	}
@@ -97,7 +97,7 @@ func Embed(texts []string, inputType string, apiKey string) ([][]byte, error) {
 	url := "https://api.cohere.com/v2/embed"
 	data := &embedRequest{
 		Texts:          texts,
-		Model:          "embed-v4.0",
+		Model:          "embed-v5.0-pro",
 		InputType:      inputType,
 		EmbeddingTypes: []string{"ubinary"},
 	}
