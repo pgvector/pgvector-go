@@ -120,9 +120,9 @@ func (v *SparseVector) Parse(s string) error {
 		elements = strings.Split(sp[0][1:len(sp[0])-1], ",")
 	}
 
-	v.dim = int32(dim)
-	v.indices = make([]int32, 0, len(elements))
-	v.values = make([]float32, 0, len(elements))
+	next := SparseVector{dim: int32(dim)}
+	next.indices = make([]int32, 0, len(elements))
+	next.values = make([]float32, 0, len(elements))
 
 	for i := 0; i < len(elements); i++ {
 		ep := strings.SplitN(elements[i], ":", 2)
@@ -134,16 +134,20 @@ func (v *SparseVector) Parse(s string) error {
 		if err != nil {
 			return err
 		}
-		v.indices = append(v.indices, int32(n-1))
+		next.indices = append(next.indices, int32(n-1))
 
 		n2, err := strconv.ParseFloat(ep[1], 32)
 		if err != nil {
 			return err
 		}
-		v.values = append(v.values, float32(n2))
+		next.values = append(next.values, float32(n2))
 	}
 
-	return v.validate()
+	if err := next.validate(); err != nil {
+		return err
+	}
+	*v = next
+	return nil
 }
 
 // EncodeBinary encodes a binary representation of the sparse vector.
@@ -183,22 +187,26 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 		return fmt.Errorf("invalid length")
 	}
 
-	v.dim = dim
-	v.indices = make([]int32, 0, nnz)
-	v.values = make([]float32, 0, nnz)
+	next := SparseVector{dim: dim}
+	next.indices = make([]int32, 0, nnz)
+	next.values = make([]float32, 0, nnz)
 	offset := 12
 
 	for range nnz {
-		v.indices = append(v.indices, int32(binary.BigEndian.Uint32(buf[offset:offset+4])))
+		next.indices = append(next.indices, int32(binary.BigEndian.Uint32(buf[offset:offset+4])))
 		offset += 4
 	}
 
 	for range nnz {
-		v.values = append(v.values, math.Float32frombits(binary.BigEndian.Uint32(buf[offset:offset+4])))
+		next.values = append(next.values, math.Float32frombits(binary.BigEndian.Uint32(buf[offset:offset+4])))
 		offset += 4
 	}
 
-	return v.validate()
+	if err := next.validate(); err != nil {
+		return err
+	}
+	*v = next
+	return nil
 }
 
 func (v *SparseVector) validate() error {

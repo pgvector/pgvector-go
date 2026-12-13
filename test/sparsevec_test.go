@@ -226,3 +226,28 @@ func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 		t.Error()
 	}
 }
+
+func TestSparseVectorPreservesValueOnDecodeError(t *testing.T) {
+	original := pgvector.NewSparseVector([]float32{0, 2, 0})
+	vec := original
+	for _, input := range []string{"{1:3,2:bad}/4", "{5:1}/4"} {
+		if err := vec.Scan(input); err == nil {
+			t.Fatalf("expected error scanning %q", input)
+		}
+		if !reflect.DeepEqual(vec, original) {
+			t.Errorf("failed scan of %q changed vector: %#v", input, vec)
+		}
+	}
+	buf, err := original.EncodeBinary(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	binary.BigEndian.PutUint32(buf[12:16], 3) // first index is outside the vector
+	vec = original
+	if err := vec.DecodeBinary(buf); err == nil {
+		t.Fatal("expected out-of-bounds index error")
+	}
+	if !reflect.DeepEqual(vec, original) {
+		t.Errorf("failed binary decode changed vector: %#v", vec)
+	}
+}
