@@ -45,13 +45,12 @@ func NewSparseVectorFromMap(elements map[int32]float32, dim int32) SparseVector 
 	for _, k := range indices {
 		values = append(values, elements[k])
 	}
-	v := SparseVector{dim: dim, indices: indices, values: values}
-	err := v.validate()
+	err := validate(dim, indices)
 	if err != nil {
 		// TODO return error in 0.5.0
 		panic(err)
 	}
-	return v
+	return SparseVector{dim: dim, indices: indices, values: values}
 }
 
 // Dimensions returns the number of dimensions.
@@ -105,7 +104,7 @@ func (v *SparseVector) Parse(s string) error {
 		return fmt.Errorf("malformed sparsevec literal")
 	}
 
-	dim, err := strconv.ParseInt(sp[1], 10, 32)
+	dim64, err := strconv.ParseInt(sp[1], 10, 32)
 	if err != nil {
 		return err
 	}
@@ -120,9 +119,9 @@ func (v *SparseVector) Parse(s string) error {
 		elements = strings.Split(sp[0][1:len(sp[0])-1], ",")
 	}
 
-	v.dim = int32(dim)
-	v.indices = make([]int32, 0, len(elements))
-	v.values = make([]float32, 0, len(elements))
+	dim := int32(dim64)
+	indices := make([]int32, 0, len(elements))
+	values := make([]float32, 0, len(elements))
 
 	for i := 0; i < len(elements); i++ {
 		ep := strings.SplitN(elements[i], ":", 2)
@@ -134,16 +133,24 @@ func (v *SparseVector) Parse(s string) error {
 		if err != nil {
 			return err
 		}
-		v.indices = append(v.indices, int32(n-1))
+		indices = append(indices, int32(n-1))
 
 		n2, err := strconv.ParseFloat(ep[1], 32)
 		if err != nil {
 			return err
 		}
-		v.values = append(v.values, float32(n2))
+		values = append(values, float32(n2))
 	}
 
-	return v.validate()
+	err = validate(dim, indices)
+	if err != nil {
+		return err
+	}
+
+	v.dim = dim
+	v.indices = indices
+	v.values = values
+	return nil
 }
 
 // EncodeBinary encodes a binary representation of the sparse vector.
@@ -183,31 +190,38 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 		return fmt.Errorf("invalid length")
 	}
 
-	v.dim = dim
-	v.indices = make([]int32, 0, nnz)
-	v.values = make([]float32, 0, nnz)
+	indices := make([]int32, 0, nnz)
+	values := make([]float32, 0, nnz)
 	offset := 12
 
 	for range nnz {
-		v.indices = append(v.indices, int32(binary.BigEndian.Uint32(buf[offset:offset+4])))
+		indices = append(indices, int32(binary.BigEndian.Uint32(buf[offset:offset+4])))
 		offset += 4
 	}
 
 	for range nnz {
-		v.values = append(v.values, math.Float32frombits(binary.BigEndian.Uint32(buf[offset:offset+4])))
+		values = append(values, math.Float32frombits(binary.BigEndian.Uint32(buf[offset:offset+4])))
 		offset += 4
 	}
 
-	return v.validate()
+	err := validate(dim, indices)
+	if err != nil {
+		return err
+	}
+
+	v.dim = dim
+	v.indices = indices
+	v.values = values
+	return nil
 }
 
-func (v *SparseVector) validate() error {
-	if v.dim < 0 {
+func validate(dim int32, indices []int32) error {
+	if dim < 0 {
 		return fmt.Errorf("sparsevec cannot have negative dimensions")
 	}
 
-	for _, index := range v.indices {
-		if index < 0 || index >= v.dim {
+	for _, index := range indices {
+		if index < 0 || index >= dim {
 			return fmt.Errorf("sparsevec index out of bounds")
 		}
 	}
