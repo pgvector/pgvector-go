@@ -108,6 +108,7 @@ func (v *SparseVector) Parse(s string) error {
 	if err != nil {
 		return err
 	}
+	dim := int32(dim64)
 
 	// TODO check brackets in 0.5.0
 	if len(sp[0]) < 2 {
@@ -119,7 +120,6 @@ func (v *SparseVector) Parse(s string) error {
 		elements = strings.Split(sp[0][1:len(sp[0])-1], ",")
 	}
 
-	dim := int32(dim64)
 	indices := make([]int32, 0, len(elements))
 	values := make([]float32, 0, len(elements))
 
