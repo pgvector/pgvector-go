@@ -46,14 +46,15 @@ func (v *HalfVector) Parse(s string) error {
 	}
 
 	sp := strings.Split(s[1:len(s)-1], ",")
-	v.vec = make([]float32, 0, len(sp))
+	vec := make([]float32, 0, len(sp))
 	for _, si := range sp {
 		n, err := strconv.ParseFloat(si, 32)
 		if err != nil {
 			return err
 		}
-		v.vec = append(v.vec, float32(n))
+		vec = append(vec, float32(n))
 	}
+	v.vec = vec
 	return nil
 }
 
