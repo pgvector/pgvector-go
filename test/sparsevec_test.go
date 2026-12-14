@@ -110,6 +110,14 @@ func TestSparseVectorParseNoElements(t *testing.T) {
 	}
 }
 
+func TestSparseVectorParseNoSeparator(t *testing.T) {
+	var vec pgvector.SparseVector
+	err := vec.Parse("{1}/6")
+	if err == nil || err.Error() != "malformed sparsevec literal" {
+		t.Error()
+	}
+}
+
 func TestSparseVectorParseNoIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{:1}/6")
@@ -120,8 +128,8 @@ func TestSparseVectorParseNoIndex(t *testing.T) {
 
 func TestSparseVectorParseNoValue(t *testing.T) {
 	var vec pgvector.SparseVector
-	err := vec.Parse("{1}/6")
-	if err == nil || err.Error() != "malformed sparsevec literal" {
+	err := vec.Parse("{1:}/6")
+	if err == nil || !errors.Is(err, strconv.ErrSyntax) {
 		t.Error()
 	}
 }
