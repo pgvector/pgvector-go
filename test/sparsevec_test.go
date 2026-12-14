@@ -183,7 +183,7 @@ func TestSparseVectorParseOutOfRangeValue(t *testing.T) {
 }
 
 // TODO error in 0.5.0
-func TestSparseVectorParseUnsortedIndices(t *testing.T) {
+func TestSparseVectorParseOutOfOrderIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{2:1,1:1}/3")
 	if err != nil {
@@ -195,7 +195,7 @@ func TestSparseVectorParseUnsortedIndices(t *testing.T) {
 }
 
 // TODO error in 0.5.0
-func TestSparseVectorParseDuplicateIndices(t *testing.T) {
+func TestSparseVectorParseDuplicateIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{1:1,1:1}/3")
 	if err != nil {
