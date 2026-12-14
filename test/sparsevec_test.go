@@ -286,3 +286,61 @@ func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 		t.Error()
 	}
 }
+
+// TODO error in 0.5.0
+func TestSparseVectorDecodeBinaryOutOfOrderIndex(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 3)
+	buf = binary.BigEndian.AppendUint32(buf, 2)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 1)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
+	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
+	err := vec.DecodeBinary(buf)
+	if err != nil {
+		panic(err)
+	}
+	if !reflect.DeepEqual(vec.Slice(), []float32{1, 1, 0}) {
+		t.Error()
+	}
+}
+
+// TODO error in 0.5.0
+func TestSparseVectorDecodeBinaryDuplicateIndex(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 3)
+	buf = binary.BigEndian.AppendUint32(buf, 2)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 1)
+	buf = binary.BigEndian.AppendUint32(buf, 1)
+	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
+	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
+	err := vec.DecodeBinary(buf)
+	if err != nil {
+		panic(err)
+	}
+	if !reflect.DeepEqual(vec.Slice(), []float32{0, 1, 0}) {
+		t.Error()
+	}
+}
+
+// TODO error in 0.5.0
+func TestSparseVectorDecodeBinaryZeroValue(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 3)
+	buf = binary.BigEndian.AppendUint32(buf, 1)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(0.0))
+	err := vec.DecodeBinary(buf)
+	if err != nil {
+		panic(err)
+	}
+	if !reflect.DeepEqual(vec.Slice(), []float32{0, 0, 0}) {
+		t.Error()
+	}
+}
