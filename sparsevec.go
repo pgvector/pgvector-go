@@ -45,7 +45,7 @@ func NewSparseVectorFromMap(elements map[int32]float32, dim int32) SparseVector 
 	for _, k := range indices {
 		values = append(values, elements[k])
 	}
-	err := validate(dim, indices)
+	err := validate(dim, indices, values, false)
 	if err != nil {
 		// TODO return error in 0.5.0
 		panic(err)
@@ -142,7 +142,7 @@ func (v *SparseVector) Parse(s string) error {
 		values = append(values, float32(n2))
 	}
 
-	err = validate(dim, indices)
+	err = validate(dim, indices, values, true)
 	if err != nil {
 		return err
 	}
@@ -204,7 +204,7 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 		offset += 4
 	}
 
-	err := validate(dim, indices)
+	err := validate(dim, indices, values, true)
 	if err != nil {
 		return err
 	}
@@ -215,14 +215,30 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 	return nil
 }
 
-func validate(dim int32, indices []int32) error {
+func validate(dim int32, indices []int32, values []float32, all bool) error {
 	if dim < 0 {
-		return fmt.Errorf("sparsevec cannot have negative dimensions")
+		return fmt.Errorf("negative dimensions")
 	}
 
 	for _, index := range indices {
 		if index < 0 || index >= dim {
-			return fmt.Errorf("sparsevec index out of bounds")
+			return fmt.Errorf("index out of bounds")
+		}
+	}
+
+	if all {
+		for i := 0; i < len(indices)-1; i++ {
+			if indices[i] >= indices[i+1] {
+				if indices[i] == indices[i+1] {
+					return fmt.Errorf("duplicate index")
+				} else {
+					return fmt.Errorf("index out of order")
+				}
+			}
+		}
+
+		if slices.Contains(values, 0) {
+			return fmt.Errorf("zero value")
 		}
 	}
 

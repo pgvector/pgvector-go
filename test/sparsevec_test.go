@@ -145,7 +145,7 @@ func TestSparseVectorParseNoDimensions(t *testing.T) {
 func TestSparseVectorParseNegativeDimensions(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{}/-1")
-	if err == nil || err.Error() != "sparsevec cannot have negative dimensions" {
+	if err == nil || err.Error() != "negative dimensions" {
 		t.Error()
 	}
 }
@@ -153,7 +153,7 @@ func TestSparseVectorParseNegativeDimensions(t *testing.T) {
 func TestSparseVectorParseOutOfBoundsIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{1:1}/0")
-	if err == nil || err.Error() != "sparsevec index out of bounds" {
+	if err == nil || err.Error() != "index out of bounds" {
 		t.Error()
 	}
 }
@@ -190,38 +190,26 @@ func TestSparseVectorParseOutOfRangeValue(t *testing.T) {
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorParseOutOfOrderIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{2:1,1:1}/3")
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{1, 1, 0}) {
+	if err == nil || err.Error() != "index out of order" {
 		t.Error()
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorParseDuplicateIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{1:1,1:1}/3")
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{1, 0, 0}) {
+	if err == nil || err.Error() != "duplicate index" {
 		t.Error()
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorParseZeroValue(t *testing.T) {
 	var vec pgvector.SparseVector
 	err := vec.Parse("{1:0}/3")
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{0, 0, 0}) {
+	if err == nil || err.Error() != "zero value" {
 		t.Error()
 	}
 }
@@ -287,7 +275,6 @@ func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorDecodeBinaryOutOfOrderIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	buf := make([]byte, 0)
@@ -299,15 +286,11 @@ func TestSparseVectorDecodeBinaryOutOfOrderIndex(t *testing.T) {
 	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
 	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
 	err := vec.DecodeBinary(buf)
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{1, 1, 0}) {
+	if err == nil || err.Error() != "index out of order" {
 		t.Error()
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorDecodeBinaryDuplicateIndex(t *testing.T) {
 	var vec pgvector.SparseVector
 	buf := make([]byte, 0)
@@ -319,15 +302,11 @@ func TestSparseVectorDecodeBinaryDuplicateIndex(t *testing.T) {
 	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
 	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(1.0))
 	err := vec.DecodeBinary(buf)
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{0, 1, 0}) {
+	if err == nil || err.Error() != "duplicate index" {
 		t.Error()
 	}
 }
 
-// TODO error in 0.5.0
 func TestSparseVectorDecodeBinaryZeroValue(t *testing.T) {
 	var vec pgvector.SparseVector
 	buf := make([]byte, 0)
@@ -337,10 +316,7 @@ func TestSparseVectorDecodeBinaryZeroValue(t *testing.T) {
 	buf = binary.BigEndian.AppendUint32(buf, 0)
 	buf = binary.BigEndian.AppendUint32(buf, math.Float32bits(0.0))
 	err := vec.DecodeBinary(buf)
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{0, 0, 0}) {
+	if err == nil || err.Error() != "zero value" {
 		t.Error()
 	}
 }

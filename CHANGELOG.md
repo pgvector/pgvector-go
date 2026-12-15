@@ -1,5 +1,6 @@
-## 0.4.2 (unreleased)
+## 0.5.0 (unreleased)
 
+- Improved validation for `SparseVector`
 - Fixed possible partial updates with `Parse` and `DecodeBinary` methods
 
 ## 0.4.1 (2026-07-29)
