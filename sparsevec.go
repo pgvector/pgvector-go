@@ -34,13 +34,15 @@ func NewSparseVector(vec []float32) SparseVector {
 
 // NewSparseVectorFromMap creates a new SparseVector from a map of non-zero elements.
 func NewSparseVectorFromMap(elements map[int32]float32, dim int32) (SparseVector, error) {
+	if dim < 0 {
+		return SparseVector{}, fmt.Errorf("negative dimensions")
+	}
 	indices := make([]int32, 0, len(elements))
 	values := make([]float32, 0, len(elements))
 	for k, v := range elements {
 		if k < 0 || k >= dim {
 			return SparseVector{}, fmt.Errorf("index out of bounds")
 		}
-
 		if v != 0 {
 			indices = append(indices, k)
 		}
@@ -48,10 +50,6 @@ func NewSparseVectorFromMap(elements map[int32]float32, dim int32) (SparseVector
 	slices.Sort(indices)
 	for _, k := range indices {
 		values = append(values, elements[k])
-	}
-	err := validate(dim, indices, values, false)
-	if err != nil {
-		return SparseVector{}, err
 	}
 	return SparseVector{dim: dim, indices: indices, values: values}, nil
 }
@@ -144,7 +142,7 @@ func (v *SparseVector) Parse(s string) error {
 		values = append(values, float32(n2))
 	}
 
-	err = validate(dim, indices, values, true)
+	err = validate(dim, indices, values)
 	if err != nil {
 		return err
 	}
@@ -206,7 +204,7 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 		offset += 4
 	}
 
-	err := validate(dim, indices, values, true)
+	err := validate(dim, indices, values)
 	if err != nil {
 		return err
 	}
@@ -217,7 +215,7 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 	return nil
 }
 
-func validate(dim int32, indices []int32, values []float32, all bool) error {
+func validate(dim int32, indices []int32, values []float32) error {
 	if dim < 0 {
 		return fmt.Errorf("negative dimensions")
 	}
@@ -228,20 +226,18 @@ func validate(dim int32, indices []int32, values []float32, all bool) error {
 		}
 	}
 
-	if all {
-		for i := 0; i < len(indices)-1; i++ {
-			if indices[i] >= indices[i+1] {
-				if indices[i] == indices[i+1] {
-					return fmt.Errorf("duplicate index")
-				} else {
-					return fmt.Errorf("index out of order")
-				}
+	for i := 0; i < len(indices)-1; i++ {
+		if indices[i] >= indices[i+1] {
+			if indices[i] == indices[i+1] {
+				return fmt.Errorf("duplicate index")
+			} else {
+				return fmt.Errorf("index out of order")
 			}
 		}
+	}
 
-		if slices.Contains(values, 0) {
-			return fmt.Errorf("zero value")
-		}
+	if slices.Contains(values, 0) {
+		return fmt.Errorf("zero value")
 	}
 
 	return nil
