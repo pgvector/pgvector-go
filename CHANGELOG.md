@@ -1,6 +1,7 @@
 ## 0.5.0 (unreleased)
 
 - Improved validation for `SparseVector`
+- Improved validation for `Parse` methods
 - Fixed possible partial updates with `Parse` and `DecodeBinary` methods
 - Dropped support for Go < 1.26
 

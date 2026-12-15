@@ -110,8 +110,7 @@ func (v *SparseVector) Parse(s string) error {
 	}
 	dim := int32(dim64)
 
-	// TODO check brackets in 0.5.0
-	if len(sp[0]) < 2 {
+	if len(sp[0]) < 2 || sp[0][0] != '{' || sp[0][len(sp[0])-1] != '}' {
 		return fmt.Errorf("malformed sparsevec literal")
 	}
 

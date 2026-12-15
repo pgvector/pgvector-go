@@ -55,26 +55,18 @@ func TestHalfVectorParseZeroLength(t *testing.T) {
 	}
 }
 
-// TODO error in 0.5.0
 func TestHalfVectorParseOpenBracket(t *testing.T) {
 	var vec pgvector.HalfVector
 	err := vec.Parse("{1]")
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{1}) {
+	if err == nil || err.Error() != "malformed halfvec literal" {
 		t.Error()
 	}
 }
 
-// TODO error in 0.5.0
 func TestHalfVectorParseCloseBracket(t *testing.T) {
 	var vec pgvector.HalfVector
 	err := vec.Parse("[1}")
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(vec.Slice(), []float32{1}) {
+	if err == nil || err.Error() != "malformed halfvec literal" {
 		t.Error()
 	}
 }
