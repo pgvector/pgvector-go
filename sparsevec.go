@@ -33,7 +33,7 @@ func NewSparseVector(vec []float32) SparseVector {
 }
 
 // NewSparseVectorFromMap creates a new SparseVector from a map of non-zero elements.
-func NewSparseVectorFromMap(elements map[int32]float32, dim int32) SparseVector {
+func NewSparseVectorFromMap(elements map[int32]float32, dim int32) (SparseVector, error) {
 	indices := make([]int32, 0, len(elements))
 	values := make([]float32, 0, len(elements))
 	for k, v := range elements {
@@ -47,10 +47,9 @@ func NewSparseVectorFromMap(elements map[int32]float32, dim int32) SparseVector 
 	}
 	err := validate(dim, indices, values, false)
 	if err != nil {
-		// TODO return error in 0.5.0
-		panic(err)
+		return SparseVector{}, err
 	}
-	return SparseVector{dim: dim, indices: indices, values: values}
+	return SparseVector{dim: dim, indices: indices, values: values}, nil
 }
 
 // Dimensions returns the number of dimensions.

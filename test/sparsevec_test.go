@@ -20,7 +20,10 @@ func TestNewSparseVector(t *testing.T) {
 }
 
 func TestNewSparseVectorFromMap(t *testing.T) {
-	vec := pgvector.NewSparseVectorFromMap(map[int32]float32{2: 2, 4: 3, 0: 1, 3: 0}, 6)
+	vec, err := pgvector.NewSparseVectorFromMap(map[int32]float32{2: 2, 4: 3, 0: 1, 3: 0}, 6)
+	if err != nil {
+		panic(err)
+	}
 	if !reflect.DeepEqual(vec.Slice(), []float32{1, 0, 2, 0, 3, 0}) {
 		t.Error()
 	}
@@ -62,14 +65,13 @@ func TestSparseVectorString(t *testing.T) {
 }
 
 func TestSparseVectorFromMapString(t *testing.T) {
-	vec := pgvector.NewSparseVectorFromMap(map[int32]float32{2: 2, 4: 3, 0: 1, 3: 0}, 6)
+	vec, err := pgvector.NewSparseVectorFromMap(map[int32]float32{2: 2, 4: 3, 0: 1, 3: 0}, 6)
+	if err != nil {
+		panic(err)
+	}
 	if fmt.Sprint(vec) != "{1:1,3:2,5:3}/6" {
 		t.Error()
 	}
-
-	// TODO test
-	// vec = pgvector.NewSparseVectorFromMap(map[int32]float32{}, -1)
-	// vec = pgvector.NewSparseVectorFromMap(map[int32]float32{1: 1}, 0)
 }
 
 func TestSparseVectorParse(t *testing.T) {
