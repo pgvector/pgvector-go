@@ -37,6 +37,10 @@ func NewSparseVectorFromMap(elements map[int32]float32, dim int32) (SparseVector
 	indices := make([]int32, 0, len(elements))
 	values := make([]float32, 0, len(elements))
 	for k, v := range elements {
+		if k < 0 || k >= dim {
+			return SparseVector{}, fmt.Errorf("index out of bounds")
+		}
+
 		if v != 0 {
 			indices = append(indices, k)
 		}

@@ -29,6 +29,27 @@ func TestNewSparseVectorFromMap(t *testing.T) {
 	}
 }
 
+func TestNewSparseVectorFromMapNegativeDimensions(t *testing.T) {
+	_, err := pgvector.NewSparseVectorFromMap(map[int32]float32{}, -1)
+	if err == nil || err.Error() != "negative dimensions" {
+		t.Error()
+	}
+}
+
+func TestNewSparseVectorFromMapNegativeIndex(t *testing.T) {
+	_, err := pgvector.NewSparseVectorFromMap(map[int32]float32{-1: 1}, 1)
+	if err == nil || err.Error() != "index out of bounds" {
+		t.Error()
+	}
+}
+
+func TestNewSparseVectorFromMapNegativeIndexZero(t *testing.T) {
+	_, err := pgvector.NewSparseVectorFromMap(map[int32]float32{-1: 0}, 1)
+	if err == nil || err.Error() != "index out of bounds" {
+		t.Error()
+	}
+}
+
 func TestSparseVectorDimensions(t *testing.T) {
 	vec := pgvector.NewSparseVector([]float32{1, 0, 2, 0, 3, 0})
 	if vec.Dimensions() != 6 {
