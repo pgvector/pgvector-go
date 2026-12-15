@@ -2,6 +2,7 @@
 
 - Improved validation for `SparseVector`
 - Fixed possible partial updates with `Parse` and `DecodeBinary` methods
+- Dropped support for Go < 1.26
 
 ## 0.4.1 (2026-07-29)
 
