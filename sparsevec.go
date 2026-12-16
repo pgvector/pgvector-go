@@ -156,6 +156,9 @@ func (v *SparseVector) Parse(s string) error {
 // EncodeBinary encodes a binary representation of the sparse vector.
 func (v SparseVector) EncodeBinary(buf []byte) (newBuf []byte, err error) {
 	nnz := len(v.indices)
+	if nnz > math.MaxInt32 {
+		return nil, fmt.Errorf("too many elements")
+	}
 	buf = slices.Grow(buf, 12+8*nnz)
 	buf = binary.BigEndian.AppendUint32(buf, uint32(v.dim))
 	buf = binary.BigEndian.AppendUint32(buf, uint32(nnz))

@@ -4,6 +4,7 @@ import (
 	"database/sql/driver"
 	"encoding/binary"
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/jackc/pgx/v5"
@@ -44,6 +45,9 @@ func (encodePlanHalfVectorCodecBinary) Encode(value any, buf []byte) (newBuf []b
 	v := value.(pgvector.HalfVector)
 	vec := v.Slice()
 	dim := len(vec)
+	if dim > math.MaxInt16 {
+		return nil, fmt.Errorf("too many dimensions")
+	}
 	buf = slices.Grow(buf, 4+2*dim)
 	buf = binary.BigEndian.AppendUint16(buf, uint16(dim))
 	buf = binary.BigEndian.AppendUint16(buf, 0)

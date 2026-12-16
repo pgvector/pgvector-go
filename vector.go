@@ -70,6 +70,9 @@ func (v *Vector) Parse(s string) error {
 // EncodeBinary encodes a binary representation of the vector.
 func (v Vector) EncodeBinary(buf []byte) (newBuf []byte, err error) {
 	dim := len(v.vec)
+	if dim > math.MaxInt16 {
+		return nil, fmt.Errorf("too many dimensions")
+	}
 	buf = slices.Grow(buf, 4+4*dim)
 	buf = binary.BigEndian.AppendUint16(buf, uint16(dim))
 	buf = binary.BigEndian.AppendUint16(buf, 0)
