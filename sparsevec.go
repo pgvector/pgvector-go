@@ -20,6 +20,10 @@ type SparseVector struct {
 
 // NewSparseVector creates a new SparseVector from a slice of float32.
 func NewSparseVector(vec []float32) SparseVector {
+	if len(vec) > math.MaxInt32 {
+		// TODO return error
+		panic("too many elements")
+	}
 	dim := int32(len(vec))
 	indices := make([]int32, 0)
 	values := make([]float32, 0)
