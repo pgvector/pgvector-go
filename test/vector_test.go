@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -103,6 +104,15 @@ func TestVectorEncodeBinary(t *testing.T) {
 	want = binary.BigEndian.AppendUint32(want, math.Float32bits(2.0))
 	want = binary.BigEndian.AppendUint32(want, math.Float32bits(3.0))
 	if !reflect.DeepEqual(got, want) {
+		t.Error()
+	}
+}
+
+func TestVectorEncodeBinaryHighDimensions(t *testing.T) {
+	vec := pgvector.NewVector(slices.Repeat([]float32{1}, 32768))
+	buf := make([]byte, 0)
+	_, err := vec.EncodeBinary(buf)
+	if err == nil || err.Error() != "too many dimensions" {
 		t.Error()
 	}
 }
