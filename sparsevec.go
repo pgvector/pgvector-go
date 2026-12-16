@@ -133,7 +133,7 @@ func (v *SparseVector) Parse(s string) error {
 		if err != nil {
 			return err
 		}
-		indices = append(indices, int32(n-1))
+		indices = append(indices, int32(n)-1)
 
 		n2, err := strconv.ParseFloat(ep[1], 32)
 		if err != nil {
