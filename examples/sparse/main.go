@@ -59,7 +59,11 @@ func main() {
 	}
 
 	for i, content := range input {
-		_, err := conn.Exec(ctx, "INSERT INTO documents (content, embedding) VALUES ($1, $2)", content, pgvector.NewSparseVectorFromMap(embeddings[i], 30522))
+		vec, err := pgvector.NewSparseVectorFromMap(embeddings[i], 30522)
+		if err != nil {
+			panic(err)
+		}
+		_, err = conn.Exec(ctx, "INSERT INTO documents (content, embedding) VALUES ($1, $2)", content, vec)
 		if err != nil {
 			panic(err)
 		}
@@ -70,7 +74,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	rows, err := conn.Query(ctx, "SELECT content FROM documents ORDER BY embedding <#> $1 LIMIT 5", pgvector.NewSparseVectorFromMap(queryEmbeddings[0], 30522))
+	queryVec, err := pgvector.NewSparseVectorFromMap(queryEmbeddings[0], 30522)
+	if err != nil {
+		panic(err)
+	}
+	rows, err := conn.Query(ctx, "SELECT content FROM documents ORDER BY embedding <#> $1 LIMIT 5", queryVec)
 	if err != nil {
 		panic(err)
 	}
