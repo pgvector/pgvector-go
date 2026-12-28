@@ -289,6 +289,17 @@ func TestSparseVectorDecodeBinaryZeroLength(t *testing.T) {
 	}
 }
 
+func TestSparseVectorDecodeBinaryNegativeElements(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := make([]byte, 12)
+	binary.BigEndian.PutUint32(buf, 3)
+	binary.BigEndian.PutUint32(buf[4:], math.MaxUint32)
+	err := vec.DecodeBinary(buf)
+	if err == nil || err.Error() != "sparsevec cannot have negative number of elements" {
+		t.Errorf("unexpected error: %v", err)
+	}
+}
+
 func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	var vec pgvector.SparseVector
 	buf := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}

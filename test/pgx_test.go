@@ -2,6 +2,7 @@ package pgvector_test
 
 import (
 	"context"
+	"encoding/binary"
 	"math"
 	"reflect"
 	"testing"
@@ -52,6 +53,16 @@ func CreatePgxItems(ctx context.Context, conn *pgx.Conn) {
 		if err != nil {
 			panic(err)
 		}
+	}
+}
+
+func TestPgxHalfVectorDecodeBinaryNegativeDimensions(t *testing.T) {
+	buf := make([]byte, 4+2*32768)
+	binary.BigEndian.PutUint16(buf, 32768)
+	codec := pgxvec.HalfVectorCodec{}
+	_, err := codec.DecodeValue(nil, 0, pgx.BinaryFormatCode, buf)
+	if err == nil || err.Error() != "halfvec cannot have negative dimensions" {
+		t.Errorf("unexpected error: %v", err)
 	}
 }
 

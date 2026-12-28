@@ -88,7 +88,7 @@ func (v *Vector) DecodeBinary(buf []byte) error {
 		return fmt.Errorf("invalid length")
 	}
 
-	dim := int(binary.BigEndian.Uint16(buf[0:2]))
+	dim := int(int16(binary.BigEndian.Uint16(buf[0:2])))
 	if dim < 0 {
 		return fmt.Errorf("vector cannot have negative dimensions")
 	}

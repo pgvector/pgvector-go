@@ -143,6 +143,16 @@ func TestVectorDecodeBinaryZeroLength(t *testing.T) {
 	}
 }
 
+func TestVectorDecodeBinaryNegativeDimensions(t *testing.T) {
+	var vec pgvector.Vector
+	buf := make([]byte, 4+4*32768)
+	binary.BigEndian.PutUint16(buf, 32768)
+	err := vec.DecodeBinary(buf)
+	if err == nil || err.Error() != "vector cannot have negative dimensions" {
+		t.Errorf("unexpected error: %v", err)
+	}
+}
+
 func TestVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	var vec pgvector.Vector
 	buf := []byte{0, 0, 0, 1}

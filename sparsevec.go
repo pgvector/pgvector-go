@@ -183,7 +183,7 @@ func (v *SparseVector) DecodeBinary(buf []byte) error {
 	}
 
 	dim := int32(binary.BigEndian.Uint32(buf[0:4]))
-	nnz := int(binary.BigEndian.Uint32(buf[4:8]))
+	nnz := int(int32(binary.BigEndian.Uint32(buf[4:8])))
 	if nnz < 0 {
 		return fmt.Errorf("sparsevec cannot have negative number of elements")
 	}
