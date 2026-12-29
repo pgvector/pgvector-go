@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/pgvector/pgvector-go"
 )
 
 func RegisterTypes(ctx context.Context, conn *pgx.Conn) error {
@@ -25,25 +26,29 @@ func RegisterTypes(ctx context.Context, conn *pgx.Conn) error {
 	}
 
 	tm := conn.TypeMap()
-	registerType(tm, "vector", vectorOid, vectorArrayOid, &VectorCodec{})
+	registerType[pgvector.Vector](tm, "vector", vectorOid, vectorArrayOid, &VectorCodec{})
 
 	if halfvecOid != nil {
-		registerType(tm, "halfvec", halfvecOid, halfvecArrayOid, &HalfVectorCodec{})
+		registerType[pgvector.HalfVector](tm, "halfvec", halfvecOid, halfvecArrayOid, &HalfVectorCodec{})
 	}
 
 	if sparsevecOid != nil {
-		registerType(tm, "sparsevec", sparsevecOid, sparsevecArrayOid, &SparseVectorCodec{})
+		registerType[pgvector.SparseVector](tm, "sparsevec", sparsevecOid, sparsevecArrayOid, &SparseVectorCodec{})
 	}
 
 	return nil
 }
 
-func registerType(tm *pgtype.Map, name string, oid *uint32, arrayOid *uint32, codec pgtype.Codec) {
+func registerType[T any](tm *pgtype.Map, name string, oid *uint32, arrayOid *uint32, codec pgtype.Codec) {
 	t := pgtype.Type{Name: name, OID: *oid, Codec: codec}
 	tm.RegisterType(&t)
 
 	// should never be nil
 	if arrayOid != nil {
-		tm.RegisterType(&pgtype.Type{Name: "_" + name, OID: *arrayOid, Codec: &pgtype.ArrayCodec{ElementType: &t}})
+		arrayName := "_" + name
+		tm.RegisterType(&pgtype.Type{Name: arrayName, OID: *arrayOid, Codec: &pgtype.ArrayCodec{ElementType: &t}})
+		// Exec and simple protocol encode parameters without an OID.
+		tm.RegisterDefaultPgType([]T(nil), arrayName)
+		tm.RegisterDefaultPgType([]*T(nil), arrayName)
 	}
 }
