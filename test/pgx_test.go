@@ -69,6 +69,12 @@ func TestPgx(t *testing.T) {
 		panic(err)
 	}
 
+	// Shadow the internal array type names with temporary table row types.
+	_, err = conn.Exec(ctx, "CREATE TEMP TABLE _vector (id int); CREATE TEMP TABLE _halfvec (id int); CREATE TEMP TABLE _sparsevec (id int)")
+	if err != nil {
+		panic(err)
+	}
+
 	err = pgxvec.RegisterTypes(ctx, conn)
 	if err != nil {
 		panic(err)
