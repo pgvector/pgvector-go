@@ -81,7 +81,14 @@ func (scanPlanVectorCodecText) Scan(src []byte, dst any) error {
 }
 
 func (c VectorCodec) DecodeDatabaseSQLValue(m *pgtype.Map, oid uint32, format int16, src []byte) (driver.Value, error) {
-	return c.DecodeValue(m, oid, format, src)
+	return databaseSQLValue(c.DecodeValue(m, oid, format, src))
+}
+
+func databaseSQLValue(value any, err error) (driver.Value, error) {
+	if err != nil || value == nil {
+		return nil, err
+	}
+	return value.(driver.Valuer).Value()
 }
 
 func (c VectorCodec) DecodeValue(m *pgtype.Map, oid uint32, format int16, src []byte) (any, error) {

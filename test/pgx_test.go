@@ -2,6 +2,7 @@ package pgvector_test
 
 import (
 	"context"
+	"database/sql"
 	"math"
 	"reflect"
 	"testing"
@@ -90,6 +91,34 @@ func TestPgx(t *testing.T) {
 	}
 
 	CreatePgxItems(ctx, conn)
+
+	for _, format := range []int16{pgx.TextFormatCode, pgx.BinaryFormatCode} {
+		var embedding sql.Null[pgvector.Vector]
+		var half sql.Null[pgvector.HalfVector]
+		var sparse sql.Null[pgvector.SparseVector]
+		formats := pgx.QueryResultFormats{format, format, format}
+		row := conn.QueryRow(ctx, "SELECT '[1,0]'::vector, '[1,0]'::halfvec, '{1:1}/2'::sparsevec", formats)
+		if err := row.Scan(&embedding, &half, &sparse); err != nil {
+			t.Fatal(err)
+		}
+		if !embedding.Valid || embedding.V.String() != "[1,0]" {
+			t.Error(embedding)
+		}
+		if !half.Valid || half.V.String() != "[1,0]" {
+			t.Error(half)
+		}
+		if !sparse.Valid || sparse.V.String() != "{1:1}/2" {
+			t.Error(sparse)
+		}
+
+		row = conn.QueryRow(ctx, "SELECT NULL::vector, NULL::halfvec, NULL::sparsevec", formats)
+		if err := row.Scan(&embedding, &half, &sparse); err != nil {
+			t.Fatal(err)
+		}
+		if embedding.Valid || half.Valid || sparse.Valid {
+			t.Error(embedding, half, sparse)
+		}
+	}
 
 	rows, err := conn.Query(ctx, "SELECT id, embedding, half_embedding, binary_embedding, sparse_embedding, embeddings, embedding <-> $1 FROM pgx_items ORDER BY embedding <-> $1 LIMIT 5", pgvector.NewVector([]float32{1, 1, 1}))
 	if err != nil {
