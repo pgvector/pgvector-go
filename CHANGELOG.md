@@ -3,7 +3,7 @@
 - Improved validation for `SparseVector`
 - Improved validation for `Parse` methods
 - Changed `NewSparseVectorFromMap` to return error
-- Fixed possible partial updates with `Parse` and `DecodeBinary` methods
+- Fixed possible partial updates with `Parse`, `DecodeBinary`, and `UnmarshalJSON` methods
 - Dropped support for Go < 1.26
 
 ## 0.4.1 (2026-07-29)

@@ -112,5 +112,11 @@ var _ json.Unmarshaler = (*HalfVector)(nil)
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (v *HalfVector) UnmarshalJSON(data []byte) error {
-	return json.Unmarshal(data, &v.vec)
+	var vec []float32
+	err := json.Unmarshal(data, &vec)
+	if err != nil {
+		return err
+	}
+	v.vec = vec
+	return nil
 }
