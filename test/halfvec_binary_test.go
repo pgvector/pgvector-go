@@ -83,11 +83,11 @@ func TestHalfVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 }
 
 func encodeBinary(vec pgvector.HalfVector, buf []byte) ([]byte, error) {
-	return (pgxvec.HalfVectorCodec{}).PlanEncode(nil, 0, 1, vec).Encode(vec, buf)
+	return pgxvec.HalfVectorCodec{}.PlanEncode(nil, 0, 1, vec).Encode(vec, buf)
 }
 
 func decodeBinary(vec *pgvector.HalfVector, buf []byte) error {
-	v, err := (pgxvec.HalfVectorCodec{}).DecodeValue(nil, 0, 1, buf)
+	v, err := pgxvec.HalfVectorCodec{}.DecodeValue(nil, 0, 1, buf)
 	if err != nil {
 		return err
 	}
