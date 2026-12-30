@@ -143,6 +143,15 @@ func TestVectorDecodeBinaryZeroLength(t *testing.T) {
 	}
 }
 
+func TestVectorDecodeBinaryNegativeDimensions(t *testing.T) {
+	var vec pgvector.Vector
+	buf := []byte{255, 255, 0, 0}
+	err := vec.DecodeBinary(buf)
+	if err == nil || err.Error() != "negative dimensions" {
+		t.Error()
+	}
+}
+
 func TestVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	var vec pgvector.Vector
 	buf := []byte{0, 0, 0, 1}

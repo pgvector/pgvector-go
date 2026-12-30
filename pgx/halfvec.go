@@ -92,7 +92,7 @@ func (scanPlanHalfVectorCodecBinary) Scan(src []byte, dst any) error {
 
 	dim := int(int16(binary.BigEndian.Uint16(buf[0:2])))
 	if dim < 0 {
-		return fmt.Errorf("halfvec cannot have negative dimensions")
+		return fmt.Errorf("negative dimensions")
 	}
 
 	unused := binary.BigEndian.Uint16(buf[2:4])

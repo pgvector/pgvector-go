@@ -289,6 +289,24 @@ func TestSparseVectorDecodeBinaryZeroLength(t *testing.T) {
 	}
 }
 
+func TestSparseVectorDecodeBinaryNegativeDimensions(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := []byte{255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0}
+	err := vec.DecodeBinary(buf)
+	if err == nil || err.Error() != "negative dimensions" {
+		t.Error()
+	}
+}
+
+func TestSparseVectorDecodeBinaryNegativeNnz(t *testing.T) {
+	var vec pgvector.SparseVector
+	buf := []byte{0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0}
+	err := vec.DecodeBinary(buf)
+	if err == nil || err.Error() != "negative number of elements" {
+		t.Error()
+	}
+}
+
 func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	var vec pgvector.SparseVector
 	buf := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
