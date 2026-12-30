@@ -291,7 +291,10 @@ func TestSparseVectorDecodeBinaryZeroLength(t *testing.T) {
 
 func TestSparseVectorDecodeBinaryNegativeDimensions(t *testing.T) {
 	var vec pgvector.SparseVector
-	buf := []byte{255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0}
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, math.MaxUint32)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
 	err := vec.DecodeBinary(buf)
 	if err == nil || err.Error() != "negative dimensions" {
 		t.Error()
@@ -300,7 +303,10 @@ func TestSparseVectorDecodeBinaryNegativeDimensions(t *testing.T) {
 
 func TestSparseVectorDecodeBinaryNegativeNnz(t *testing.T) {
 	var vec pgvector.SparseVector
-	buf := []byte{0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0}
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, math.MaxUint32)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
 	err := vec.DecodeBinary(buf)
 	if err == nil || err.Error() != "negative number of elements" {
 		t.Error()
@@ -309,7 +315,10 @@ func TestSparseVectorDecodeBinaryNegativeNnz(t *testing.T) {
 
 func TestSparseVectorDecodeBinaryNonZeroUnused(t *testing.T) {
 	var vec pgvector.SparseVector
-	buf := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+	buf := make([]byte, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 0)
+	buf = binary.BigEndian.AppendUint32(buf, 1)
 	err := vec.DecodeBinary(buf)
 	if err == nil || err.Error() != "expected unused to be 0" {
 		t.Error()
