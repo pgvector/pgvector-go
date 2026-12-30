@@ -87,10 +87,5 @@ func encodeBinary(vec pgvector.HalfVector, buf []byte) ([]byte, error) {
 }
 
 func decodeBinary(vec *pgvector.HalfVector, buf []byte) error {
-	v, err := pgxvec.HalfVectorCodec{}.DecodeValue(nil, 0, 1, buf)
-	if err != nil {
-		return err
-	}
-	vec.SetSlice(v.(pgvector.HalfVector).Slice())
-	return nil
+	return pgxvec.HalfVectorCodec{}.PlanScan(nil, 0, 1, vec).Scan(buf, vec)
 }
