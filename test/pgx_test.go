@@ -207,21 +207,33 @@ func TestPgx(t *testing.T) {
 		pgvector.NewSparseVector([]float32{1, 2, 3}),
 		pgvector.NewSparseVector([]float32{4, 5, 6}),
 	}
-	row = conn.QueryRow(ctx, "SELECT $1::vector[], $2::halfvec[], $3::sparsevec[]", embeddings, halfEmbeddings, sparseEmbeddings)
-	var scanEmbeddings []pgvector.Vector
-	var scanHalfEmbeddings []pgvector.HalfVector
-	var scanSparseEmbeddings []pgvector.SparseVector
-	err = row.Scan(&scanEmbeddings, &scanHalfEmbeddings, &scanSparseEmbeddings)
-	if err != nil {
-		panic(err)
-	}
-	if !reflect.DeepEqual(scanEmbeddings, embeddings) {
-		t.Error()
-	}
-	if !reflect.DeepEqual(scanHalfEmbeddings, halfEmbeddings) {
-		t.Error()
-	}
-	if !reflect.DeepEqual(scanSparseEmbeddings, sparseEmbeddings) {
-		t.Error()
+	for _, mode := range []pgx.QueryExecMode{pgx.QueryExecModeCacheStatement, pgx.QueryExecModeExec, pgx.QueryExecModeSimpleProtocol} {
+		row = conn.QueryRow(ctx, "SELECT $1::vector[], $2::halfvec[], $3::sparsevec[]", mode, embeddings, halfEmbeddings, sparseEmbeddings)
+		var scanEmbeddings []pgvector.Vector
+		var scanHalfEmbeddings []pgvector.HalfVector
+		var scanSparseEmbeddings []pgvector.SparseVector
+		err = row.Scan(&scanEmbeddings, &scanHalfEmbeddings, &scanSparseEmbeddings)
+		if err != nil {
+			t.Fatalf("%s: %v", mode, err)
+		}
+		if !reflect.DeepEqual(scanEmbeddings, embeddings) {
+			t.Error(mode)
+		}
+		if !reflect.DeepEqual(scanHalfEmbeddings, halfEmbeddings) {
+			t.Error(mode)
+		}
+		if !reflect.DeepEqual(scanSparseEmbeddings, sparseEmbeddings) {
+			t.Error(mode)
+		}
+
+		nullable := []*pgvector.Vector{&embeddings[0], nil}
+		var scanNullable []*pgvector.Vector
+		err = conn.QueryRow(ctx, "SELECT $1::vector[]", mode, nullable).Scan(&scanNullable)
+		if err != nil {
+			t.Fatalf("%s: %v", mode, err)
+		}
+		if !reflect.DeepEqual(scanNullable, nullable) {
+			t.Error(mode)
+		}
 	}
 }
