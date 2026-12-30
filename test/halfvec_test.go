@@ -120,3 +120,28 @@ func TestHalfVectorUnmarshal(t *testing.T) {
 		t.Error()
 	}
 }
+
+func TestHalfVectorUnmarshalError(t *testing.T) {
+	vec := pgvector.NewHalfVector([]float32{1, 2, 3})
+	err := json.Unmarshal([]byte(`[4,"bad",6]`), &vec)
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	if !reflect.DeepEqual(vec.Slice(), []float32{1, 2, 3}) {
+		t.Errorf("vector changed after failed unmarshal: %v", vec)
+	}
+}
+
+func TestHalfVectorUnmarshalCopy(t *testing.T) {
+	original := pgvector.NewHalfVector([]float32{1, 2, 3})
+	vec := original
+	if err := json.Unmarshal([]byte("[4,5]"), &vec); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(original.Slice(), []float32{1, 2, 3}) {
+		t.Errorf("original vector changed: %v", original)
+	}
+	if !reflect.DeepEqual(vec.Slice(), []float32{4, 5}) {
+		t.Errorf("unexpected decoded vector: %v", vec)
+	}
+}

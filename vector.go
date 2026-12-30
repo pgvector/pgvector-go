@@ -148,5 +148,10 @@ var _ json.Unmarshaler = (*Vector)(nil)
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (v *Vector) UnmarshalJSON(data []byte) error {
-	return json.Unmarshal(data, &v.vec)
+	var vec []float32
+	if err := json.Unmarshal(data, &vec); err != nil {
+		return err
+	}
+	v.vec = vec
+	return nil
 }
