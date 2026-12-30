@@ -81,7 +81,7 @@ func (scanPlanSparseVectorCodecText) Scan(src []byte, dst any) error {
 }
 
 func (c SparseVectorCodec) DecodeDatabaseSQLValue(m *pgtype.Map, oid uint32, format int16, src []byte) (driver.Value, error) {
-	return c.DecodeValue(m, oid, format, src)
+	return databaseSQLValue(c.DecodeValue(m, oid, format, src))
 }
 
 func (c SparseVectorCodec) DecodeValue(m *pgtype.Map, oid uint32, format int16, src []byte) (any, error) {

@@ -122,7 +122,7 @@ func (scanPlanHalfVectorCodecText) Scan(src []byte, dst any) error {
 }
 
 func (c HalfVectorCodec) DecodeDatabaseSQLValue(m *pgtype.Map, oid uint32, format int16, src []byte) (driver.Value, error) {
-	return c.DecodeValue(m, oid, format, src)
+	return databaseSQLValue(c.DecodeValue(m, oid, format, src))
 }
 
 func (c HalfVectorCodec) DecodeValue(m *pgtype.Map, oid uint32, format int16, src []byte) (any, error) {
