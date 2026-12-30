@@ -116,6 +116,23 @@ func TestEnt(t *testing.T) {
 		t.Error()
 	}
 
+	query := pgvector.NewVector([]float32{1, 1, 2})
+	items, err = client.Item.
+		Query().
+		Order(func(s *sql.Selector) {
+			s.OrderExpr(sql.ExprFunc(func(b *sql.Builder) {
+				b.WriteString("1 - ").Join(entvec.CosineDistance("embedding", query)).WriteString(" DESC")
+			}))
+		}).
+		Limit(1).
+		All(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0].ID != 3 {
+		t.Error("expected the highest cosine similarity for item 3")
+	}
+
 	items, err = client.Item.
 		Query().
 		Order(func(s *sql.Selector) {
